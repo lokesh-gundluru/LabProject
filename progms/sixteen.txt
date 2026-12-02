@@ -1,0 +1,100 @@
+
+# QUESTION 16:
+# Create a Python program that creates few-shot prompts
+# from a small set of input-output examples.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Few-shot examples
+examples = [
+    {
+        "input": "I love this product!",
+        "output": "Positive"
+    },
+    {
+        "input": "This is a terrible experience.",
+        "output": "Negative"
+    },
+    {
+        "input": "The product is okay.",
+        "output": "Neutral"
+    }
+]
+
+# New input for classification
+new_input = "The service was excellent and amazing!"
+
+print("========== FEW-SHOT PROMPT GENERATOR ==========")
+
+# Display examples
+print("\n========== INPUT-OUTPUT EXAMPLES ==========")
+
+for i, example in enumerate(examples, start=1):
+
+    print(f"\nExample {i}:")
+    print("Input:", example["input"])
+    print("Output:", example["output"])
+
+
+# STEP 1: Create few-shot prompt
+prompt = """
+You are a sentiment classification assistant.
+
+Classify the sentiment of the given text as
+Positive, Negative, or Neutral.
+
+Use the following examples to understand
+the expected input-output pattern.
+
+"""
+
+# Add examples to the prompt
+for example in examples:
+
+    prompt += f"""
+Input: {example['input']}
+Output: {example['output']}
+"""
+
+
+# Add new input
+prompt += f"""
+Now classify the following text.
+
+Input: {new_input}
+
+Return only the sentiment category.
+"""
+
+# STEP 2: Send few-shot prompt to Groq
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {
+            "role": "system",
+            "content": "You are an accurate sentiment classification assistant."
+        },
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    temperature=0.2,
+    max_tokens=100
+)
+
+# STEP 3: Display result
+print("\n========== GENERATED FEW-SHOT PROMPT ==========")
+print(prompt)
+
+print("\n========== CLASSIFICATION RESULT ==========")
+print("Input:", new_input)
+print("Predicted Sentiment:",
+      response.choices[0].message.content.strip())
+
+print("\nFew-Shot Prompt Generation Completed Successfully!")

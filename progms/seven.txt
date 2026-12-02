@@ -1,99 +1,110 @@
-Docker Experiment – 10
-Running and Managing Docker Containers
-Aim
 
-To understand Docker containerization and run/manage containers using Docker commands.
+# QUESTION 7:
+# Write a Python program that converts a user request into a
+# JSON-formatted output using a fixed schema.
 
-Procedure
-Step 1: Check Docker Installation
-docker --help
-docker version
+from groq import Groq
+import json
 
-Displays available Docker commands and installed version.
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
 
-Step 2: Run First Container (Ubuntu)
-docker container run -it ubuntu top
+# Predefined user request
+user_request = """
+Schedule a project meeting with the development team
+on December 10, 2026, at 10 AM in the conference room.
+"""
 
-Explanation:
+print("========== NATURAL LANGUAGE TO JSON ==========")
 
-run → creates and starts container
--it → interactive terminal
-ubuntu → image name
-top → command executed inside container
+print("\nOriginal User Request:")
+print(user_request)
 
-If image is not available locally, Docker downloads it automatically from Docker Hub.
+# Define fixed JSON schema
+schema = {
+    "action": "string",
+    "subject": "string",
+    "date": "string",
+    "time": "string",
+    "location": "string",
+    "participants": ["string"]
+}
 
-Step 3: View Running Containers
+# STEP 1: Create structured prompt
+prompt = f"""
+You are an expert information extraction assistant.
 
-Open another terminal and run:
+Convert the following natural language request
+into a structured JSON object.
 
-docker container ls
+USER REQUEST:
+{user_request}
 
-Shows running containers.
+FIXED JSON SCHEMA:
+{json.dumps(schema, indent=4)}
 
-Step 4: Enter Running Container
-docker container exec -it <container_id> bash
+INSTRUCTIONS:
+1. Understand the user's request carefully.
+2. Extract the relevant information.
+3. Fill all fields according to the given schema.
+4. Use an empty string for missing string values.
+5. Use an empty list for missing participants.
+6. Do not add extra fields.
+7. Do not include explanations.
+8. Return only valid JSON.
+"""
 
-Example:
+# STEP 2: Generate JSON response
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {
+            "role": "system",
+            "content": "You are a precise JSON information extraction assistant."
+        },
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    response_format={"type": "json_object"},
+    temperature=0.1,
+    max_tokens=500
+)
 
-docker container exec -it b3ad2a23fab3 bash
+# STEP 3: Parse JSON response
+json_output = json.loads(
+    response.choices[0].message.content
+)
 
-Now you are inside container.
+# STEP 4: Display formatted JSON
+print("\n========== GENERATED JSON ==========")
 
-Check running processes:
+print(json.dumps(json_output, indent=4))
 
-ps -ef
+# STEP 5: Validate fixed schema
+required_fields = [
+    "action",
+    "subject",
+    "date",
+    "time",
+    "location",
+    "participants"
+]
 
-Exit container:
+if (
+    set(json_output.keys()) == set(required_fields)
+    and isinstance(json_output["participants"], list)
+    and all(isinstance(x, str) for x in json_output["participants"])
+    and all(
+        isinstance(json_output[field], str)
+        for field in required_fields[:-1]
+    )
+):
+    print("\nJSON Schema Validation: SUCCESS")
+else:
+    print("\nJSON Schema Validation: FAILED")
 
-exit
-Step 5: Run Multiple Containers
-Run Nginx Container
-docker container run -d -p 8080:80 --name nginx nginx
--d → detached mode
--p 8080:80 → maps host port 8080 to container port 80
-
-Check output:
-
-curl localhost:8080
-Run MongoDB Container
-docker container run -d -p 8081:27017 --name mongo mongo:4.4
-
-Check output:
-
-curl localhost:8081
-Step 6: List All Running Containers
-docker container ls
-Step 7: Stop Containers
-docker container stop nginx mongo
-Step 8: Remove Stopped Containers
-docker system prune -f
-
-Removes:
-
-stopped containers
-unused networks
-dangling images
-Step 9: Create Dockerfile
-FROM ubuntu
-RUN apt-get update
-CMD ["echo","Hello from Docker Container"]
-Step 10: Build Image
-docker build -t myimage .
-Step 11: Run Custom Image
-docker run myimage
-
-Expected Output:
-
-Hello from Docker Container
-Important Docker Commands
-Command	Purpose
-docker ps	Show running containers
-docker images	Show images
-docker stop <id>	Stop container
-docker rm <id>	Remove container
-docker exec -it <id> bash	Enter container
-docker build -t name .	Build image
-Result
-
-Docker containers were successfully created, managed, and executed using Docker CLI commands.
+print("\nNatural Language to JSON Conversion Completed!")

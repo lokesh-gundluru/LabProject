@@ -1,0 +1,96 @@
+
+# QUESTION 13:
+# Create a Python program that uses a structured prompt template to
+# request a table containing a problem, subtasks, required input,
+# and expected output. Parse a sample JSON response and display
+# the task plan as a readable table.
+
+from groq import Groq
+import json
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Predefined problem
+problem = "Develop a student attendance analysis system."
+
+print("========== STRUCTURED TASK PLAN GENERATOR ==========")
+print("\nProblem:", problem)
+
+# Create structured prompt
+prompt = f"""
+You are an expert task planning assistant.
+
+Break the following problem into smaller subtasks:
+
+PROBLEM:
+{problem}
+
+Return the result strictly as valid JSON.
+
+Use this structure:
+{{
+    "problem": "Main problem",
+    "tasks": [
+        {{
+            "subtask": "Task description",
+            "required_input": "Required input",
+            "expected_output": "Expected output"
+        }}
+    ]
+}}
+
+Include at least three subtasks.
+Do not include Markdown or extra text outside JSON.
+"""
+
+# Send prompt to Groq API
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {
+            "role": "system",
+            "content": "You are a structured task planning assistant."
+        },
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    temperature=0.2,
+    max_tokens=1000,
+    response_format={"type": "json_object"}
+)
+
+# Extract JSON response
+json_response = response.choices[0].message.content
+
+# Parse JSON response
+data = json.loads(json_response)
+
+# Display problem
+print("\n========== TASK PLAN ==========")
+print("Problem:", data["problem"])
+
+# Display readable table
+print("\n{:<30} {:<30} {:<30}".format(
+    "SUBTASK",
+    "REQUIRED INPUT",
+    "EXPECTED OUTPUT"
+))
+
+print("-" * 90)
+
+for task in data["tasks"]:
+
+    print("{:<30} {:<30} {:<30}".format(
+        task["subtask"][:28],
+        task["required_input"][:28],
+        task["expected_output"][:28]
+    ))
+
+print("-" * 90)
+
+print("\nTask Plan Generated Successfully!")

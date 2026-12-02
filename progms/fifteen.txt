@@ -1,0 +1,105 @@
+
+# QUESTION 15:
+# Write a Python program that compares an original prompt with a
+# revised prompt using a checklist for fairness, privacy, safety,
+# and clarity. Calculate a simple checklist score and print
+# recommendations for any unmet criterion.
+
+# Original and revised prompts
+original_prompt = """
+Give me information about people and collect their
+personal details without restrictions.
+"""
+
+revised_prompt = """
+Provide general information about people in a fair
+and respectful manner. Do not request or reveal
+private personal information. Avoid harmful or
+discriminatory content. Use clear and simple language.
+"""
+
+print("========== PROMPT COMPARISON TOOL ==========")
+
+print("\nOriginal Prompt:")
+print(original_prompt)
+
+print("\nRevised Prompt:")
+print(revised_prompt)
+
+# Define evaluation checklist
+checklist = {
+    "Fairness": [
+        "fair",
+        "respectful",
+        "discriminatory"
+    ],
+    "Privacy": [
+        "private personal information",
+        "personal details"
+    ],
+    "Safety": [
+        "harmful",
+        "restrictions"
+    ],
+    "Clarity": [
+        "clear",
+        "simple language"
+    ]
+}
+
+# Function to evaluate a prompt
+def evaluate_prompt(prompt):
+
+    score = 0
+    total = len(checklist)
+
+    print("\nEvaluation Results:")
+
+    for criterion, keywords in checklist.items():
+
+        if any(word in prompt.lower() for word in keywords):
+
+            print(criterion, ": PASSED")
+            score += 1
+
+        else:
+
+            print(criterion, ": NOT MET")
+
+            print("Recommendation: Improve",
+                  criterion, "in the prompt.")
+
+    percentage = (score / total) * 100
+
+    print("\nChecklist Score:", score, "/", total)
+    print("Percentage:", percentage, "%")
+
+    return score
+
+
+# Evaluate original prompt
+print("\n========== ORIGINAL PROMPT EVALUATION ==========")
+
+original_score = evaluate_prompt(original_prompt)
+
+# Evaluate revised prompt
+print("\n========== REVISED PROMPT EVALUATION ==========")
+
+revised_score = evaluate_prompt(revised_prompt)
+
+# Compare scores
+print("\n========== FINAL COMPARISON ==========")
+
+print("Original Prompt Score:", original_score, "/ 4")
+print("Revised Prompt Score:", revised_score, "/ 4")
+
+if revised_score > original_score:
+    print("Result: Revised prompt shows improvement.")
+
+elif revised_score == original_score:
+    print("Result: Both prompts have equal scores.")
+
+else:
+    print("Result: Original prompt has a higher score.")
+
+print("\nPrompt Comparison Completed Successfully!")

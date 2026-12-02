@@ -1,0 +1,88 @@
+
+# QUESTION 23:
+# Write a Python program that generates a prompt for an academic
+# writing assistant. It should accept a paragraph and request
+# improvements in clarity, precision, coherence, and grammar while
+# preserving the original meaning and warning against plagiarism
+# or fabricated citations.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Predefined academic paragraph
+paragraph = """
+Artificial intelligence is a technology which is used in
+many fields. It helps people to do their work easily and
+quickly. It is also useful in education and healthcare.
+"""
+
+print("========== ACADEMIC WRITING ASSISTANT ==========")
+
+print("\nOriginal Paragraph:")
+print(paragraph)
+
+# Create academic writing prompt
+prompt = f"""
+You are an expert academic writing assistant.
+
+Improve the following academic paragraph.
+
+ORIGINAL PARAGRAPH:
+{paragraph}
+
+INSTRUCTIONS:
+
+1. Improve clarity and readability.
+2. Improve precision and word choice.
+3. Improve sentence structure and coherence.
+4. Correct grammatical and spelling errors.
+5. Maintain a formal academic writing style.
+6. Preserve the original meaning and key ideas.
+7. Do not add unsupported information.
+8. Do not copy from external sources.
+9. Do not fabricate citations or references.
+10. If citations are needed, indicate that
+    authentic sources must be verified.
+
+OUTPUT FORMAT:
+
+1. Improved Paragraph
+2. Key Improvements Made
+3. Grammar Corrections
+4. Writing Suggestions
+5. Plagiarism and Citation Reminder
+
+Return a polished academic paragraph.
+"""
+
+# Send prompt to Groq API
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {
+            "role": "system",
+            "content": """
+            You are a professional academic writing
+            assistant. Maintain the author's original
+            meaning and avoid fabricated references.
+            """
+        },
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    temperature=0.3,
+    max_tokens=1000
+)
+
+# Display improved paragraph
+print("\n========== IMPROVED ACADEMIC WRITING ==========")
+
+print(response.choices[0].message.content)
+
+print("\nAcademic Writing Improvement Completed Successfully!")

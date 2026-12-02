@@ -1,0 +1,49 @@
+
+# QUESTION 9:
+# Create a Python program that detects whether a prompt contains
+# personal-data patterns such as email addresses or phone numbers
+# using regular expressions.
+
+import re
+
+# Predefined sample prompts
+prompts = [
+    "Please send the report to john@gmail.com",
+    "Contact me at 9876543210 for further details.",
+    "Explain the concept of Artificial Intelligence.",
+    "My email is student123@yahoo.com and my phone number is 9123456780."
+]
+
+# Regular expressions for detecting personal data
+email_pattern = r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b'
+
+phone_pattern = r'\b(?:\+91[- ]?)?[6-9]\d{9}\b'
+
+print("========== PERSONAL DATA DETECTION ==========")
+
+# Check each prompt
+for i, prompt in enumerate(prompts, start=1):
+
+    print(f"\nPrompt {i}: {prompt}")
+
+    # Detect email addresses
+    emails = re.findall(email_pattern, prompt)
+
+    # Detect phone numbers
+    phone_numbers = re.findall(phone_pattern, prompt)
+
+    # Display detected personal data
+    if emails or phone_numbers:
+
+        print("Status: Personal data detected!")
+
+        if emails:
+            print("Email Addresses:", emails)
+
+        if phone_numbers:
+            print("Phone Numbers:", phone_numbers)
+
+    else:
+        print("Status: No personal data detected.")
+
+print("\n========== DETECTION COMPLETED ==========")

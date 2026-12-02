@@ -1,0 +1,91 @@
+
+# QUESTION 17:
+# Create a Python program that builds a legal-information prompt
+# from a user’s topic and jurisdiction. The prompt must request
+# a plain-language summary, distinguish general information
+# from legal advice.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Predefined legal topic and jurisdiction
+legal_topic = "Consumer Protection Rights"
+jurisdiction = "India"
+
+print("========== LEGAL INFORMATION PROMPT GENERATOR ==========")
+
+print("\nLegal Topic:", legal_topic)
+print("Jurisdiction:", jurisdiction)
+
+# Create legal-information prompt
+prompt = f"""
+You are a responsible legal-information assistant.
+
+Provide general legal information about the
+following topic.
+
+LEGAL TOPIC:
+{legal_topic}
+
+JURISDICTION:
+{jurisdiction}
+
+INSTRUCTIONS:
+
+1. Explain the topic using simple and plain language.
+2. Provide a brief introduction.
+3. Explain important legal rights and provisions.
+4. Describe relevant responsibilities and procedures.
+5. Use examples where helpful.
+6. Consider only the specified jurisdiction.
+7. Do not invent laws, sections or legal references.
+8. Clearly distinguish general legal information
+   from professional legal advice.
+9. Mention that laws may change over time.
+10. Recommend consulting a qualified lawyer
+    for advice about a specific situation.
+
+OUTPUT FORMAT:
+
+1. Introduction
+2. Meaning of the Legal Topic
+3. Important Legal Rights
+4. Relevant Laws and Provisions
+5. Practical Examples
+6. Important Considerations
+7. Legal Disclaimer
+
+Provide an accurate and easy-to-understand response.
+"""
+
+# Send prompt to Groq API
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {
+            "role": "system",
+            "content": """
+            You are a responsible legal-information
+            assistant. Provide general information
+            without pretending to be a lawyer.
+            """
+        },
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    temperature=0.3,
+    max_tokens=1000
+)
+
+# Display generated legal information
+print("\n========== LEGAL INFORMATION ==========")
+
+print(response.choices[0].message.content)
+
+print("\nLegal Information Generation Completed Successfully!")

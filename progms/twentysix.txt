@@ -1,0 +1,133 @@
+
+# QUESTION 26:
+# Develop a Python program that creates a prompt workflow for a
+# customer-support chatbot. The workflow must identify the customer
+# issue, request only necessary information, propose a response,
+# and escalate cases that cannot be resolved or involve sensitive
+# account matters.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Predefined customer query
+customer_query = """
+I purchased a laptop last week, but it is not turning on.
+I want help with this issue.
+"""
+
+print("========== CUSTOMER SUPPORT CHATBOT ==========")
+
+print("\nCustomer Query:")
+print(customer_query)
+
+
+# STEP 1: Identify the customer issue
+prompt1 = f"""
+You are a customer-support assistant.
+
+Analyze the following customer query:
+
+{customer_query}
+
+Identify:
+1. Main customer issue.
+2. Category of the issue.
+3. Necessary information required to resolve it.
+
+Request only information that is necessary.
+Never ask for passwords, OTPs or full payment details.
+"""
+
+response1 = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {"role": "user", "content": prompt1}
+    ],
+    temperature=0.3,
+    max_tokens=400
+)
+
+issue_analysis = response1.choices[0].message.content
+
+print("\n========== STEP 1: ISSUE IDENTIFICATION ==========")
+print(issue_analysis)
+
+
+# STEP 2: Propose a customer-support response
+prompt2 = f"""
+You are a professional customer-support assistant.
+
+Customer Query:
+{customer_query}
+
+Issue Analysis:
+{issue_analysis}
+
+Suggest a polite and helpful response.
+
+Instructions:
+1. Use simple language.
+2. Provide safe troubleshooting steps.
+3. Ask only necessary follow-up questions.
+4. Do not request passwords or OTPs.
+5. Do not promise an unverified refund or replacement.
+"""
+
+response2 = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {"role": "user", "content": prompt2}
+    ],
+    temperature=0.3,
+    max_tokens=400
+)
+
+support_response = response2.choices[0].message.content
+
+print("\n========== STEP 2: PROPOSED RESPONSE ==========")
+print(support_response)
+
+
+# STEP 3: Check whether escalation is required
+prompt3 = f"""
+Evaluate the following customer-support case.
+
+Customer Query:
+{customer_query}
+
+Issue Analysis:
+{issue_analysis}
+
+Proposed Response:
+{support_response}
+
+Determine whether the case requires human escalation.
+
+Escalate if:
+1. The issue cannot be resolved safely.
+2. Sensitive account matters are involved.
+3. The customer needs an authorized refund,
+   payment or account-related action.
+
+Return:
+Decision: ESCALATE or NORMAL
+Reason: Brief explanation
+"""
+
+response3 = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {"role": "user", "content": prompt3}
+    ],
+    temperature=0.2,
+    max_tokens=200
+)
+
+print("\n========== STEP 3: ESCALATION CHECK ==========")
+print(response3.choices[0].message.content)
+
+print("\nCustomer Support Workflow Completed Successfully!")

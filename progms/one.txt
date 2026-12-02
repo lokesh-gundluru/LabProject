@@ -1,102 +1,154 @@
-In terminal 
 
-sudo apt update && sudo apt upgrade -y
-sudo apt install gcc
-nano harsha.c
-gcc harsha.c -o harsha
-./harsha
+# QUESTION 1:
+# Write a Python program that accepts a multi-step numerical or
+# logical problem, decomposes it into smaller tasks, constructs
+# a sequence of prompts for each task, and combines the
+# intermediate results into a final response.
 
+from groq import Groq
+import json
 
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
 
-Single node
-#Install java and set path
-sudo apt install openjdk-11-jdk -y
-java -version
-nano ~/.bashrc
+# Predefined problem
+problem = """
+A shopkeeper buys 5 pens at Rs.10 each
+and 3 notebooks at Rs.40 each.
+He gives a 10% discount on the total bill.
+Calculate the final amount paid by the customer.
+"""
 
-#in ~/.bashrc
-# add these two lines
-export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
-export PATH=$PATH:$JAVA_HOME/bin
+print("ORIGINAL PROBLEM:")
+print(problem)
 
-source ~/.bashrc
+# STEP 1: Decompose the problem into smaller tasks
 
-#Install SSH and enable it
-sudo apt install openssh-server -y
-sudo systemctl start ssh
-sudo systemctl enable ssh
-ssh localhost
-#it will ask for permission so type "yes" then give password as hadoop ( that is given for sudo)
-ssh-keygen -t rsa
-#press enter for all prompts
-cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys
-chmod 600 ~/.ssh/authorized_keys
-ssh localhost
-#now ssh localhost command works without asking any password
+decomposition_prompt = f"""
+You are an expert mathematical problem solver.
 
-#Download Hadoop and extract it
-wget https://downloads.apache.org/hadoop/common/hadoop-3.3.6/hadoop-3.3.6.tar.gz
-tar -xvzf hadoop-3.3.6.tar.gz
-sudo mv hadoop-3.3.6 /usr/local/hadoop
+Analyze the following problem and divide it
+into small, sequential tasks.
 
-sudo chown -R $USER:$USER /usr/local/hadoop
-nano ~/.bashrc
-# in this add 
-export HADOOP_HOME=/usr/local/hadoop
-export PATH=$PATH:$HADOOP_HOME/bin:$HADOOP_HOME/sbin
-source ~/.bashrc
+PROBLEM:
+{problem}
 
-nano $HADOOP_HOME/etc/hadoop/hadoop-env.sh
+INSTRUCTIONS:
+1. Understand the complete problem.
+2. Identify all required calculations.
+3. Divide the problem into simple tasks.
+4. Arrange tasks in the correct order.
+5. Each task must have a clear description.
+6. Return only valid JSON.
 
-#in this search for export JAVA_HOME by using clt+w
-#and uncomment that line and make it as 
-export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+JSON FORMAT:
+{{
+  "tasks": [
+    {{"id": 1, "description": "First task"}},
+    {{"id": 2, "description": "Second task"}}
+  ]
+}}
+"""
 
-cd $HADOOP_HOME/etc/hadoop
-nano core-site.xml
-#in this replace all content with below code 
-<configuration>
-  <property>
-    <name>fs.defaultFS</name>
-    <value>hdfs://localhost:9000</value>
-  </property>
-</configuration>
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {"role": "user", "content": decomposition_prompt}
+    ],
+    response_format={"type": "json_object"},
+    temperature=0.2
+)
 
-nano hdfs-site.xml
-#in this replace all content with code below
-<configuration>
-  <property>
-    <name>dfs.replication</name>
-    <value>1</value>
-  </property>
+plan = json.loads(response.choices[0].message.content)
+tasks = plan["tasks"]
 
-  <property>
-    <name>dfs.namenode.name.dir</name>
-    <value>file:/usr/local/hadoop/data/namenode</value>
-  </property>
+print("\n--- DECOMPOSED TASKS ---")
 
-  <property>
-    <name>dfs.datanode.data.dir</name>
-    <value>file:/usr/local/hadoop/data/datanode</value>
-  </property>
-</configuration>
-cd  -- must to come out of directory
+for task in tasks:
+    print(f"Task {task['id']}: {task['description']}")
 
-mkdir -p /usr/local/hadoop/data/namenode
+# STEP 2: Execute each task using prompt chaining
 
-mkdir -p /usr/local/hadoop/data/datanode
+results = []
 
-hdfs namenode -format
+for task in tasks:
 
-start-dfs.sh
-#output
-# Starting namenodes on [localhost]
-# Starting datanodes
-# Starting secondary namenodes
+    task_prompt = f"""
+You are an expert mathematical assistant.
 
-jps
-#output
-# 12785 Jps
-# 12611 SecondaryNameNode
-# 12393 DataNode
-# 12271 NameNode
+ORIGINAL PROBLEM:
+{problem}
+
+CURRENT TASK:
+{task['description']}
+
+PREVIOUS RESULTS:
+{json.dumps(results)}
+
+INSTRUCTIONS:
+1. Solve the current task accurately.
+2. Use previous results when required.
+3. Show the necessary calculations.
+4. Avoid solving unrelated tasks.
+5. Clearly state the intermediate result.
+
+Provide a clear and concise answer.
+"""
+
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=[
+            {"role": "user", "content": task_prompt}
+        ],
+        temperature=0.2,
+        max_tokens=400
+    )
+
+    result = response.choices[0].message.content
+
+    results.append({
+        "task_id": task["id"],
+        "description": task["description"],
+        "result": result
+    })
+
+    print(f"\n--- RESULT OF TASK {task['id']} ---")
+    print(result)
+
+# STEP 3: Combine intermediate results into final answer
+
+final_prompt = f"""
+You are an expert final-answer generator.
+
+ORIGINAL PROBLEM:
+{problem}
+
+INTERMEDIATE RESULTS:
+{json.dumps(results, indent=2)}
+
+INSTRUCTIONS:
+1. Review all intermediate results.
+2. Combine the results logically.
+3. Verify the numerical calculations.
+4. Present the complete solution step by step.
+5. Clearly highlight the final amount.
+6. Do not introduce unsupported calculations.
+
+Generate a well-formatted final answer.
+"""
+
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {"role": "user", "content": final_prompt}
+    ],
+    temperature=0.2,
+    max_tokens=1000
+)
+
+print("\n========== FINAL ANSWER ==========")
+print(response.choices[0].message.content)
+
+print("\nPrompt Chaining Completed Successfully!")

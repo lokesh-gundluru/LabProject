@@ -1,0 +1,113 @@
+
+# QUESTION 25:
+# Create a Python program that accepts a complex user request and
+# produces a structured task-decomposition plan in JSON with task IDs,
+# descriptions, dependencies, and expected outputs.
+
+from groq import Groq
+import json
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Predefined complex user request
+user_request = """
+Develop a student management system that allows
+adding students, storing their marks, calculating
+grades, and generating performance reports.
+"""
+
+print("========== TASK DECOMPOSITION SYSTEM ==========")
+
+print("\nUser Request:")
+print(user_request)
+
+# Create task decomposition prompt
+prompt = f"""
+You are an expert project planning assistant.
+
+Break the following complex request into smaller
+and manageable tasks.
+
+USER REQUEST:
+{user_request}
+
+INSTRUCTIONS:
+1. Identify the main tasks.
+2. Assign a unique task ID to each task.
+3. Provide a clear task description.
+4. Identify dependencies between tasks.
+5. Specify the expected output of each task.
+6. Arrange tasks in logical execution order.
+7. Return only valid JSON.
+
+JSON FORMAT:
+
+{{
+    "project": "Project Name",
+    "tasks": [
+        {{
+            "task_id": "T1",
+            "description": "Task description",
+            "dependencies": [],
+            "expected_output": "Expected result"
+        }}
+    ]
+}}
+
+Include at least four tasks.
+For tasks without dependencies, use an empty list.
+"""
+
+# Send prompt to Groq API
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {
+            "role": "system",
+            "content": "You are a structured project planning assistant."
+        },
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    temperature=0.2,
+    max_tokens=1200,
+    response_format={"type": "json_object"}
+)
+
+# Extract JSON response
+json_response = response.choices[0].message.content
+
+# Parse JSON response
+data = json.loads(json_response)
+
+# Display project details
+print("\n========== PROJECT PLAN ==========")
+
+print("Project:", data["project"])
+
+# Display task details
+for task in data["tasks"]:
+
+    print("\nTask ID:", task["task_id"])
+
+    print("Description:", task["description"])
+
+    print("Dependencies:",
+          task["dependencies"])
+
+    print("Expected Output:",
+          task["expected_output"])
+
+    print("-" * 50)
+
+# Display formatted JSON
+print("\n========== JSON TASK PLAN ==========")
+
+print(json.dumps(data, indent=4))
+
+print("\nTask Decomposition Completed Successfully!")

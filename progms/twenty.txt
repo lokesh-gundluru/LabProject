@@ -1,0 +1,106 @@
+
+# QUESTION 20:
+# Develop a Python program that automates a report-generation workflow.
+# Accept structured input data, create a prompt for summarizing the data,
+# request key findings and limitations, and assemble the returned/mock
+# content into a formatted report file.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Structured input data
+report_data = {
+    "report_title": "Student Academic Performance Report",
+    "total_students": 100,
+    "average_marks": 78,
+    "highest_marks": 98,
+    "lowest_marks": 42,
+    "pass_percentage": 85,
+    "subject": "Artificial Intelligence"
+}
+
+print("========== AUTOMATED REPORT GENERATION ==========")
+
+print("\nInput Data:")
+for key, value in report_data.items():
+    print(key, ":", value)
+
+# Create report-generation prompt
+prompt = f"""
+You are a professional report-writing assistant.
+
+Generate a report using the following structured data.
+
+DATA:
+{report_data}
+
+INSTRUCTIONS:
+1. Create a suitable report introduction.
+2. Summarize the provided data.
+3. Identify important key findings.
+4. Explain the overall performance.
+5. Mention limitations of the available data.
+6. Provide suitable recommendations.
+7. Do not invent additional statistics.
+8. Use clear and professional language.
+
+OUTPUT FORMAT:
+
+1. Report Title
+2. Introduction
+3. Data Summary
+4. Key Findings
+5. Limitations
+6. Recommendations
+7. Conclusion
+"""
+
+# Send prompt to Groq API
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {
+            "role": "system",
+            "content": """
+            You are a professional data analyst
+            and report-generation assistant.
+            """
+        },
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    temperature=0.3,
+    max_tokens=1200
+)
+
+# Extract generated report
+report_content = response.choices[0].message.content
+
+# Display generated report
+print("\n========== GENERATED REPORT ==========")
+print(report_content)
+
+# Save report into a text file
+with open("generated_report.txt", "w", encoding="utf-8") as file:
+
+    file.write("STUDENT ACADEMIC PERFORMANCE REPORT\n")
+    file.write("=" * 50 + "\n\n")
+
+    file.write("INPUT DATA:\n")
+
+    for key, value in report_data.items():
+        file.write(f"{key}: {value}\n")
+
+    file.write("\nGENERATED REPORT:\n")
+    file.write("=" * 50 + "\n\n")
+    file.write(report_content)
+
+print("\nReport saved successfully as generated_report.txt")
+
+print("\n========== REPORT GENERATION COMPLETED ==========")

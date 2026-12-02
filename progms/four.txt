@@ -1,67 +1,95 @@
-WEEK 4 BDACC Lab
-Aim: To interact with a large dataset stored in HDFS using Apache Hive and Apache Pig, execute equivalent analytics using HiveQL and Pig Latin, and compare and analyze the query results from both tools on the same dataset.
-Procedure
-A) Dataset Setup in HDFS:
-1. Create HDFS directory.
-2. Upload dataset file (weblogs.tsv) to HDFS.
-3. Verify file upload using HDFS commands.
-B) Hive Procedure:
-1. Start Hive shell.
-2. Create database and external table.
-3. Execute analysis queries (Top URLs, Error %, Total bytes per user).
-C) Pig Procedure:
-1. Start Pig shell.
-2. Load dataset using PigStorage.
-3. Execute equivalent queries using Pig Latin.
-D) Comparison:
-1. Store Hive and Pig outputs in HDFS.
-2. Compare outputs using diff command.
-Code:
-HDFS Commands
-hdfs dfs -mkdir -p /data/weblogs
-hdfs dfs -put weblogs.tsv /data/weblogs/
-hdfs dfs -ls /data/weblogs
-Hive Code (HiveQL)
-CREATE DATABASE IF NOT EXISTS lab;
-USE lab;
 
-CREATE EXTERNAL TABLE IF NOT EXISTS weblogs (
-  ts STRING,
-  user_id STRING,
-  url STRING,
-  status INT,
-  bytes BIGINT
+# QUESTION 4:
+# Create a Python program that uses role-based prompting to
+# generate responses from three personas (for example, teacher,
+# beginner student, and subject expert) for the same question.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
 )
-ROW FORMAT DELIMITED
-FIELDS TERMINATED BY '\t'
-STORED AS TEXTFILE
-LOCATION '/data/weblogs';
 
--- Q1: Top URLs
-SELECT url, COUNT(*) AS hits
-FROM weblogs
-GROUP BY url
-ORDER BY hits DESC
-LIMIT 10;
-Pig Code (Pig Latin)
-weblogs =
-  LOAD '/data/weblogs/weblogs.tsv'
-  USING PigStorage('\t')
-  AS (ts:chararray, user_id:chararray, url:chararray, status:int, bytes:long);
+# Predefined question
+question = "What is Artificial Intelligence and how does it work?"
 
-g = GROUP weblogs BY url;
-hits = FOREACH g GENERATE group AS url, COUNT(weblogs) AS hits;
-sorted = ORDER hits BY hits DESC;
-top10 = LIMIT sorted 10;
-DUMP top10;
-Output:
-Sample Hive Output:
-/home   15420
-/login  12011
-/about  10005
-Sample Pig Output:
-(/home,15420)
-(/login,12011)
-(/about,10005)
-Result:
-The dataset stored in HDFS was successfully analyzed using both Hive and Pig. Equivalent queries written in HiveQL and Pig Latin produced matching results. Hive is suitable for SQL-based structured analytics, while Pig is better for dataflow and ETL processing tasks.
+# Define three personas
+personas = [
+    {
+        "name": "TEACHER",
+        "role": """
+        You are an experienced computer science teacher.
+        Explain concepts in simple language with examples.
+        Make the explanation easy for students to understand.
+        """
+    },
+    {
+        "name": "BEGINNER STUDENT",
+        "role": """
+        You are a beginner student who is learning
+        Artificial Intelligence for the first time.
+        Explain the concept using simple words and
+        everyday examples without complex terminology.
+        """
+    },
+    {
+        "name": "SUBJECT EXPERT",
+        "role": """
+        You are an expert in Artificial Intelligence
+        and Machine Learning.
+        Provide a technically detailed explanation.
+        Include important concepts, working principles,
+        algorithms and real-world applications.
+        """
+    }
+]
+
+print("========== ROLE-BASED PROMPTING ==========")
+print("\nQuestion:", question)
+
+# Generate responses from each persona
+for persona in personas:
+
+    print("\n\n==========", persona["name"], "==========")
+
+    # Create role-based prompt
+    prompt = f"""
+    {persona['role']}
+
+    QUESTION:
+    {question}
+
+    INSTRUCTIONS:
+    1. Answer the given question according to your role.
+    2. Maintain the appropriate level of explanation.
+    3. Provide relevant examples wherever necessary.
+    4. Keep the answer accurate and meaningful.
+    5. Use clear and understandable language.
+
+    Generate your response.
+    """
+
+    # Send prompt to Groq API
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=[
+            {
+                "role": "system",
+                "content": persona["role"]
+            },
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ],
+        temperature=0.5,
+        max_tokens=700
+    )
+
+    # Display generated response
+    print(response.choices[0].message.content)
+
+    print("\n----------------------------------------")
+
+print("\nRole-Based Prompting Completed Successfully!")

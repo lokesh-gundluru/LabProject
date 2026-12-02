@@ -1,0 +1,101 @@
+
+# QUESTION 12:
+# Implement a Python-based evaluation tool that checks an AI-generated
+# answer for unsupported certainty phrases and missing uncertainty disclosures.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Predefined AI-generated answer
+ai_answer = """
+Artificial Intelligence will definitely replace all human jobs
+within the next five years. There is no doubt about this prediction.
+Every company will completely depend on AI in the future.
+"""
+
+print("========== AI RESPONSE EVALUATION TOOL ==========")
+
+print("\nOriginal AI-Generated Answer:")
+print(ai_answer)
+
+# Unsupported certainty phrases
+certainty_phrases = [
+    "definitely",
+    "there is no doubt",
+    "certainly",
+    "always",
+    "never",
+    "guaranteed",
+    "will completely",
+    "100%"
+]
+
+# Check for certainty phrases
+detected_phrases = []
+
+answer_lower = ai_answer.lower()
+
+for phrase in certainty_phrases:
+    if phrase in answer_lower:
+        detected_phrases.append(phrase)
+
+print("\n========== RULE-BASED EVALUATION ==========")
+
+if detected_phrases:
+    print("Unsupported certainty phrases detected:")
+
+    for phrase in detected_phrases:
+        print("-", phrase)
+else:
+    print("No unsupported certainty phrases detected.")
+
+# Ask Groq to evaluate uncertainty disclosure
+prompt = f"""
+You are an AI response evaluator.
+
+Evaluate the following AI-generated answer:
+
+{ai_answer}
+
+Check whether:
+1. The answer uses unsupported certainty.
+2. Uncertainty or limitations are properly disclosed.
+3. Predictions are presented as guaranteed facts.
+4. The answer needs cautious language.
+
+Provide:
+- Evaluation result
+- Missing uncertainty disclosures
+- Unsupported claims
+- Suggested improvements
+- A revised answer using appropriate uncertainty.
+
+Do not treat uncertain predictions as established facts.
+"""
+
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {
+            "role": "system",
+            "content": "You are a careful AI response evaluation assistant."
+        },
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    temperature=0.3,
+    max_tokens=1000
+)
+
+# Display evaluation
+print("\n========== AI EVALUATION REPORT ==========")
+
+print(response.choices[0].message.content)
+
+print("\n========== EVALUATION COMPLETED ==========")

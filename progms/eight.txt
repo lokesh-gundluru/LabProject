@@ -1,0 +1,105 @@
+
+# QUESTION 8:
+# Develop a Python program that creates a research-support prompt
+# from a research title, objective, and keywords.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Predefined research details
+research_title = "Impact of Artificial Intelligence in Education"
+
+research_objective = """
+To study how Artificial Intelligence improves
+teaching, learning, student performance and
+personalized education.
+"""
+
+keywords = [
+    "Artificial Intelligence",
+    "Machine Learning",
+    "Personalized Learning",
+    "Educational Technology",
+    "Student Performance"
+]
+
+print("========== RESEARCH SUPPORT PROMPT GENERATOR ==========")
+
+print("\nResearch Title:", research_title)
+print("\nResearch Objective:", research_objective)
+print("\nResearch Keywords:", keywords)
+
+# STEP 1: Create research-support prompt
+prompt = f"""
+You are an expert academic research assistant.
+
+Create a detailed research-support prompt using
+the following research information.
+
+RESEARCH TITLE:
+{research_title}
+
+RESEARCH OBJECTIVE:
+{research_objective}
+
+KEYWORDS:
+{keywords}
+
+INSTRUCTIONS:
+1. Understand the research title and objective.
+2. Identify the main research area.
+3. Include all given keywords naturally.
+4. Generate a clear research-support prompt.
+5. Request an introduction to the research topic.
+6. Identify important research problems.
+7. Suggest suitable research questions.
+8. Recommend relevant research methodologies.
+9. Suggest possible applications and outcomes.
+10. Maintain an academic writing style.
+11. Do not fabricate research findings or citations.
+
+OUTPUT FORMAT:
+
+1. Research Background
+2. Problem Statement
+3. Research Questions
+4. Research Objectives
+5. Suggested Methodology
+6. Expected Outcomes
+7. Important Considerations
+
+Generate a complete and professional
+research-support prompt.
+"""
+
+# STEP 2: Send prompt to Groq API
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {
+            "role": "system",
+            "content": """
+            You are a professional academic research
+            assistant specializing in research prompt
+            generation.
+            """
+        },
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    temperature=0.4,
+    max_tokens=1000
+)
+
+# STEP 3: Display generated research-support prompt
+print("\n========== GENERATED RESEARCH SUPPORT PROMPT ==========")
+
+print(response.choices[0].message.content)
+
+print("\nResearch Support Prompt Generation Completed Successfully!")

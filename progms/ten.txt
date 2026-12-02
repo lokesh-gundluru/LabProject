@@ -1,0 +1,99 @@
+
+# QUESTION 10:
+# Develop a Python program that performs iterative prompt refinement.
+# Begin with a vague prompt, evaluate it against criteria such as
+# clarity, context, and output format, then revise it at least twice
+# using predefined refinement rules.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Initial vague prompt
+prompt = "Explain Artificial Intelligence."
+
+# Display original prompt
+print("========== ITERATIVE PROMPT REFINEMENT ==========")
+
+print("\nOriginal Prompt:")
+print(prompt)
+
+# Predefined refinement rules
+refinement_rules = [
+    """
+    Improve the clarity of the prompt.
+    Clearly specify what information is required.
+    """,
+
+    """
+    Add sufficient context and define the target audience.
+    Include relevant instructions and limitations.
+    """,
+
+    """
+    Specify the expected output format.
+    Organize the response using headings and examples.
+    """
+]
+
+# Function to refine the prompt
+def refine_prompt(current_prompt, refinement_rule, iteration):
+
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=[
+            {
+                "role": "system",
+                "content": """
+                You are an expert prompt engineer.
+                Your task is to improve prompts while
+                preserving their original purpose.
+                Return only the revised prompt.
+                """
+            },
+            {
+                "role": "user",
+                "content": f"""
+                Current Prompt:
+                {current_prompt}
+
+                Refinement Rule:
+                {refinement_rule}
+
+                Improve the prompt according to the rule.
+                This is refinement iteration {iteration}.
+                """
+            }
+        ],
+        temperature=0.3,
+        max_tokens=500
+    )
+
+    return response.choices[0].message.content.strip()
+
+
+# Perform iterative refinement
+current_prompt = prompt
+
+for i, rule in enumerate(refinement_rules, start=1):
+
+    print(f"\n========== ITERATION {i} ==========")
+
+    current_prompt = refine_prompt(
+        current_prompt,
+        rule,
+        i
+    )
+
+    print("\nRefined Prompt:")
+    print(current_prompt)
+
+
+# Display final refined prompt
+print("\n========== FINAL REFINED PROMPT ==========")
+print(current_prompt)
+
+print("\nPrompt Refinement Completed Successfully!")

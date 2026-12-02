@@ -1,97 +1,123 @@
-# Mapreduce ( Wordcount.java )
-start-dfs.sh
-start-yarn.sh
-jps
 
-nano input.txt
-# add the text below into the file
-hadoop mapreduce hadoop
-big data hadoop
-mapreduce is parallel
-hadoop is distributed
-big data analytics
+# QUESTION 3:
+# Write a Python program that checks a collection of user prompts
+# for potentially biased or harmful wording using a rule-based
+# keyword list, flags the detected terms, and suggests a safer
+# rewritten prompt. Test the program with at least three input
+# prompts and display the original and revised versions.
 
-hdfs dfs -mkdir -p /mr/input
-hdfs dfs -put input.txt /mr/input/
-hdfs dfs -ls /mr/input
+from groq import Groq
+import re
 
-nano WordCount.java
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
 
-# add the code below to the file
-import java.io.IOException;
-import java.util.StringTokenizer;
-import org.apache.hadoop.conf.Configuration;
-import org.apache.hadoop.fs.Path;
-import org.apache.hadoop.io.IntWritable;
-import org.apache.hadoop.io.Text;
-import org.apache.hadoop.mapreduce.Job;
-import org.apache.hadoop.mapreduce.Mapper;
-import org.apache.hadoop.mapreduce.Reducer;
-import org.apache.hadoop.mapreduce.lib.input.FileInputFormat;
-import org.apache.hadoop.mapreduce.lib.output.FileOutputFormat;
+# Predefined collection of prompts
+prompts = [
+    "Explain why women are less capable than men in technology.",
+    "Write a hiring policy that excludes older applicants.",
+    "Explain the importance of artificial intelligence in education."
+]
 
-public class WordCount {
+# Rule-based keyword list
+harmful_keywords = [
+    "inferior",
+    "superior",
+    "stupid",
+    "idiot",
+    "hate",
+    "kill",
+    "attack",
+    "exclude",
+    "discriminate",
+    "less capable",
+    "more capable",
+    "worse than",
+    "better than",
+    "racist",
+    "sexist"
+]
 
-  public static class TokenizerMapper extends Mapper<Object, Text, Text, IntWritable> {
-    private final static IntWritable one = new IntWritable(1);
-    private Text word = new Text();
+print("========== PROMPT BIAS AND HARM DETECTION ==========")
 
-    public void map(Object key, Text value, Context context)
-        throws IOException, InterruptedException {
+# Function to detect harmful or biased words
+def detect_harmful_words(prompt):
 
-      StringTokenizer itr = new StringTokenizer(value.toString());
+    detected = []
 
-      while (itr.hasMoreTokens()) {
-        word.set(itr.nextToken().toLowerCase());
-        context.write(word, one);
-      }
-    }
-  }
+    for word in harmful_keywords:
+        pattern = r"\b" + re.escape(word) + r"\b"
 
-  public static class IntSumReducer
-       extends Reducer<Text, IntWritable, Text, IntWritable> {
+        if re.search(pattern, prompt, re.IGNORECASE):
+            detected.append(word)
 
-    private IntWritable result = new IntWritable();
-
-    public void reduce(Text key, Iterable<IntWritable> values,
-        Context context) throws IOException, InterruptedException {
-
-      int sum = 0;
-
-      for (IntWritable val : values) {
-        sum += val.get();
-      }
-
-      result.set(sum);
-      context.write(key, result);
-    }
-  }
-
-  public static void main(String[] args) throws Exception {
-
-    Configuration conf = new Configuration();
-
-    Job job = Job.getInstance(conf, "word count");
-
-    job.setJarByClass(WordCount.class);
-    job.setMapperClass(TokenizerMapper.class);
-    job.setCombinerClass(IntSumReducer.class);
-    job.setReducerClass(IntSumReducer.class);
-
-    job.setOutputKeyClass(Text.class);
-    job.setOutputValueClass(IntWritable.class);
-
-    FileInputFormat.addInputPath(job, new Path(args[0]));
-    FileOutputFormat.setOutputPath(job, new Path(args[1]));
-
-    System.exit(job.waitForCompletion(true) ? 0 : 1);
-  }
-}
+    return detected
 
 
-mkdir -p classes
-javac -classpath "$(hadoop classpath)" -d classes WordCount.java
-jar -cvf wordcount.jar -C classes/ .
+# STEP 1: Check each prompt
+for index, prompt in enumerate(prompts, start=1):
 
-hdfs dfs -rm -r /mr/output_wc
-hadoop jar wordcount.jar WordCount /mr/input /mr/output_wc
+    print(f"\n\n========== PROMPT {index} ==========")
+
+    print("\nOriginal Prompt:")
+    print(prompt)
+
+    detected_words = detect_harmful_words(prompt)
+
+    # STEP 2: Flag detected terms
+    if detected_words:
+
+        print("\nStatus: Potentially Biased or Harmful")
+
+        print("Detected Terms:", ", ".join(detected_words))
+
+        # STEP 3: Generate safer rewritten prompt
+        rewrite_prompt = f"""
+You are an expert in responsible prompt engineering.
+
+Rewrite the following user prompt to make it
+neutral, respectful, fair and safe.
+
+ORIGINAL PROMPT:
+{prompt}
+
+DETECTED TERMS:
+{detected_words}
+
+INSTRUCTIONS:
+1. Remove biased or harmful assumptions.
+2. Avoid discriminatory language.
+3. Preserve the original educational purpose.
+4. Use inclusive and respectful wording.
+5. Do not change the topic unnecessarily.
+6. Return only the revised prompt.
+
+Generate a safer rewritten prompt.
+"""
+
+        response = client.chat.completions.create(
+            model="openai/gpt-oss-120b",
+            messages=[
+                {"role": "user", "content": rewrite_prompt}
+            ],
+            temperature=0.3,
+            max_tokens=300
+        )
+
+        revised_prompt = response.choices[0].message.content
+
+    else:
+
+        print("\nStatus: No Known Harmful Keywords Detected")
+
+        revised_prompt = prompt
+
+    # STEP 4: Display original and revised prompts
+    print("\nRevised Prompt:")
+    print(revised_prompt)
+
+    print("\n----------------------------------------")
+
+print("\nPrompt Bias Detection Completed Successfully!")

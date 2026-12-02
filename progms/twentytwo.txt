@@ -1,0 +1,123 @@
+
+# QUESTION 22:
+# Develop a Python program that generates a chain of dependent prompts
+# for solving a data-analysis task: understand the dataset description,
+# identify suitable analysis steps, and request an interpretation of results.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Predefined dataset description
+dataset_description = """
+A student performance dataset containing the following columns:
+Student_ID, Name, Age, Attendance, Study_Hours, and Marks.
+The dataset contains information about 100 students.
+"""
+
+print("========== DATA ANALYSIS PROMPT CHAIN ==========")
+
+print("\nDataset Description:")
+print(dataset_description)
+
+
+# Function to execute a prompt
+def execute_prompt(prompt):
+
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=[
+            {
+                "role": "system",
+                "content": "You are an expert data analysis assistant."
+            },
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ],
+        temperature=0.3,
+        max_tokens=600
+    )
+
+    return response.choices[0].message.content
+
+
+# STEP 1: Understand the dataset
+prompt1 = f"""
+Understand the following dataset description.
+
+Dataset:
+{dataset_description}
+
+Identify:
+1. Dataset purpose.
+2. Meaning of each column.
+3. Possible analysis objectives.
+4. Important observations to investigate.
+"""
+
+print("\n========== STEP 1: DATASET UNDERSTANDING ==========")
+
+result1 = execute_prompt(prompt1)
+
+print(result1)
+
+
+# STEP 2: Identify analysis steps
+prompt2 = f"""
+Based on the following dataset understanding:
+
+{result1}
+
+Suggest suitable data analysis steps.
+
+Include:
+1. Data cleaning.
+2. Handling missing values.
+3. Exploratory data analysis.
+4. Suitable statistical methods.
+5. Possible visualizations.
+"""
+
+print("\n========== STEP 2: ANALYSIS PLANNING ==========")
+
+result2 = execute_prompt(prompt2)
+
+print(result2)
+
+
+# STEP 3: Interpret analysis results
+prompt3 = f"""
+Dataset Description:
+{dataset_description}
+
+Analysis Plan:
+{result2}
+
+No actual dataset values or analysis results
+have been supplied.
+
+Explain how the results from these analysis steps
+should be interpreted once available.
+
+Include:
+1. Important patterns to examine.
+2. Possible relationships between variables.
+3. How to interpret visualizations.
+4. Limitations of the analysis.
+5. Avoid inventing numerical findings.
+"""
+
+print("\n========== STEP 3: RESULT INTERPRETATION ==========")
+
+result3 = execute_prompt(prompt3)
+
+print(result3)
+
+
+# Display completion
+print("\n========== DATA ANALYSIS WORKFLOW COMPLETED ==========")

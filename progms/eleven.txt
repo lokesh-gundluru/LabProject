@@ -1,0 +1,88 @@
+
+# QUESTION 11:
+# Write a Python program that generates a business-marketing prompt
+# for a product. Accept product name, target audience, and campaign
+# objective, then generate prompt templates for a social-media post.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Predefined product details
+product_name = "Smart Fitness Watch"
+target_audience = "College students and young professionals"
+campaign_objective = "Increase product awareness and attract customers"
+
+print("========== BUSINESS MARKETING PROMPT GENERATOR ==========")
+
+print("\nProduct Name:", product_name)
+print("Target Audience:", target_audience)
+print("Campaign Objective:", campaign_objective)
+
+# Create marketing prompt
+prompt = f"""
+You are an expert digital marketing specialist.
+
+Generate a business-marketing prompt using the
+following product information.
+
+PRODUCT NAME:
+{product_name}
+
+TARGET AUDIENCE:
+{target_audience}
+
+CAMPAIGN OBJECTIVE:
+{campaign_objective}
+
+INSTRUCTIONS:
+1. Understand the product and its target audience.
+2. Focus on the given campaign objective.
+3. Create an attractive social-media marketing post.
+4. Use simple, engaging and persuasive language.
+5. Include a catchy headline.
+6. Highlight the product's benefits.
+7. Include a suitable call-to-action.
+8. Suggest relevant hashtags.
+9. Avoid unsupported product claims.
+
+OUTPUT FORMAT:
+
+1. Marketing Prompt Template
+2. Social Media Post
+3. Catchy Headline
+4. Call-to-Action
+5. Suggested Hashtags
+
+Generate a professional marketing result.
+"""
+
+# Send request to Groq API
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {
+            "role": "system",
+            "content": """
+            You are a professional business and
+            digital marketing assistant.
+            """
+        },
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    temperature=0.7,
+    max_tokens=1000
+)
+
+# Display generated marketing prompt and content
+print("\n========== GENERATED MARKETING CONTENT ==========")
+
+print(response.choices[0].message.content)
+
+print("\nMarketing Prompt Generation Completed Successfully!")

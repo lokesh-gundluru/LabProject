@@ -1,0 +1,87 @@
+
+# QUESTION 27:
+# Write a Python program that evaluates whether a prompt clearly
+# communicates its purpose, constraints, data-use limitations,
+# and safety boundaries. Generate a compliance checklist and
+# a revised prompt that addresses missing items.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Original prompt
+original_prompt = """
+Explain Artificial Intelligence.
+"""
+
+print("========== PROMPT COMPLIANCE EVALUATOR ==========")
+
+print("\nOriginal Prompt:")
+print(original_prompt)
+
+# Create evaluation prompt
+evaluation_prompt = f"""
+You are an expert prompt compliance evaluator.
+
+Evaluate the following prompt:
+
+{original_prompt}
+
+Check these four criteria:
+
+1. Purpose:
+   Does the prompt clearly explain what is required?
+
+2. Constraints:
+   Does it specify instructions and limitations?
+
+3. Data-Use Limitations:
+   Does it explain how information should be used
+   and prohibit unsupported or fabricated facts?
+
+4. Safety Boundaries:
+   Does it include appropriate safety instructions?
+
+For each criterion, mark:
+- COMPLIANT
+- MISSING
+
+Then provide a compliance checklist.
+
+Finally, rewrite the original prompt to address
+all missing criteria while preserving its purpose.
+
+OUTPUT FORMAT:
+
+1. Compliance Checklist
+2. Missing Requirements
+3. Recommendations
+4. Revised Prompt
+"""
+
+# Send prompt to Groq API
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {
+            "role": "system",
+            "content": "You are a professional prompt compliance evaluator."
+        },
+        {
+            "role": "user",
+            "content": evaluation_prompt
+        }
+    ],
+    temperature=0.3,
+    max_tokens=1000
+)
+
+# Display compliance report
+print("\n========== COMPLIANCE REPORT ==========")
+
+print(response.choices[0].message.content)
+
+print("\nPrompt Compliance Evaluation Completed Successfully!")

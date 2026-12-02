@@ -1,0 +1,98 @@
+
+# QUESTION 19:
+# Implement a Python program that compares two prompt strategies
+# for the same task: a direct instruction prompt and a role-based
+# prompt. Use the same test query, collect mock/model outputs.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Same test query for both strategies
+test_query = "Explain the concept of Neural Networks."
+
+print("========== PROMPT STRATEGY COMPARISON ==========")
+
+print("\nTest Query:", test_query)
+
+# Strategy 1: Direct instruction prompt
+direct_prompt = f"""
+Answer the following question clearly and accurately.
+
+Question: {test_query}
+
+Use simple language and provide a suitable example.
+"""
+
+# Strategy 2: Role-based prompt
+role_based_prompt = f"""
+You are an experienced Artificial Intelligence teacher.
+
+Explain the following question to a beginner student:
+
+Question: {test_query}
+
+Instructions:
+1. Use simple and understandable language.
+2. Explain the concept step by step.
+3. Include a real-world example.
+4. Avoid unnecessary technical terms.
+"""
+
+# Function to get response from Groq
+def generate_response(prompt):
+
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=[
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ],
+        temperature=0.4,
+        max_tokens=500
+    )
+
+    return response.choices[0].message.content
+
+
+# Execute direct instruction strategy
+print("\n========== DIRECT INSTRUCTION STRATEGY ==========")
+
+print("\nPrompt:")
+print(direct_prompt)
+
+direct_output = generate_response(direct_prompt)
+
+print("\nGenerated Output:")
+print(direct_output)
+
+
+# Execute role-based strategy
+print("\n========== ROLE-BASED STRATEGY ==========")
+
+print("\nPrompt:")
+print(role_based_prompt)
+
+role_output = generate_response(role_based_prompt)
+
+print("\nGenerated Output:")
+print(role_output)
+
+
+# Compare both strategies
+print("\n========== FINAL COMPARISON ==========")
+
+print("\n1. Direct Instruction Prompt:")
+print("Provides a straightforward answer using basic instructions.")
+
+print("\n2. Role-Based Prompt:")
+print("Provides an answer from a specified expert persona.")
+
+print("\nBoth strategies were tested using the same query.")
+
+print("\nPrompt Strategy Comparison Completed Successfully!")

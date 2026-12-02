@@ -1,0 +1,75 @@
+
+# QUESTION 28:
+# Build a Python program that accepts a question and generates
+# three prompt variants: a concise direct prompt, a persona-driven
+# prompt, and a structured-output prompt.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Predefined question
+question = "Explain the applications of Artificial Intelligence."
+
+print("========== THREE PROMPT VARIANT GENERATOR ==========")
+
+print("\nOriginal Question:")
+print(question)
+
+# Create prompt generation instruction
+prompt = f"""
+You are an expert prompt engineer.
+
+Generate three different prompt variants
+for the following question:
+
+QUESTION:
+{question}
+
+VARIANT 1: CONCISE DIRECT PROMPT
+- Give a short and clear instruction.
+- Focus directly on the question.
+
+VARIANT 2: PERSONA-DRIVEN PROMPT
+- Assign an appropriate expert role.
+- Specify the target audience.
+- Request a detailed and understandable explanation.
+
+VARIANT 3: STRUCTURED-OUTPUT PROMPT
+- Request the answer in a structured format.
+- Include headings and bullet points.
+- Request suitable examples.
+
+Return all three variants separately.
+Preserve the original meaning of the question.
+"""
+
+# Send request to Groq API
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {
+            "role": "system",
+            "content": """
+            You are a professional prompt engineer
+            specializing in prompt design.
+            """
+        },
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    temperature=0.5,
+    max_tokens=1000
+)
+
+# Display generated prompt variants
+print("\n========== GENERATED PROMPT VARIANTS ==========")
+
+print(response.choices[0].message.content)
+
+print("\nThree Prompt Variants Generated Successfully!")

@@ -1,0 +1,87 @@
+
+# QUESTION 14:
+# Develop a Python program that prepares a healthcare information
+# prompt from a user’s general health question. Include instructions
+# to provide general educational information, avoid diagnosis or
+# prescription, identify emergency warning signs where relevant,
+# and recommend consulting a qualified professional.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Predefined general health question
+health_question = "What are the common symptoms of diabetes?"
+
+print("========== HEALTHCARE INFORMATION PROMPT GENERATOR ==========")
+
+print("\nUser's Health Question:")
+print(health_question)
+
+# Create healthcare prompt
+prompt = f"""
+You are a responsible healthcare information assistant.
+
+Answer the following general health question:
+
+QUESTION:
+{health_question}
+
+IMPORTANT INSTRUCTIONS:
+
+1. Provide general educational health information.
+2. Explain the topic using simple language.
+3. Do not diagnose any medical condition.
+4. Do not prescribe medicines or treatments.
+5. Do not recommend changing prescribed medication.
+6. Explain relevant symptoms and risk factors.
+7. Identify emergency warning signs where relevant.
+8. Recommend seeking immediate medical help for
+   potentially serious or emergency symptoms.
+9. Encourage consultation with a qualified
+   healthcare professional.
+10. Mention that the response is not a substitute
+    for professional medical advice.
+
+OUTPUT FORMAT:
+
+1. Introduction
+2. General Health Information
+3. Common Symptoms
+4. Important Warning Signs
+5. When to Consult a Doctor
+6. Safety Disclaimer
+
+Provide accurate, cautious and easy-to-understand
+educational information.
+"""
+
+# Send request to Groq API
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {
+            "role": "system",
+            "content": """
+            You are a responsible healthcare information
+            assistant. Follow medical safety guidelines.
+            """
+        },
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    temperature=0.3,
+    max_tokens=1000
+)
+
+# Display healthcare information
+print("\n========== HEALTHCARE INFORMATION ==========")
+
+print(response.choices[0].message.content)
+
+print("\nHealthcare Information Generation Completed!")

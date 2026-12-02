@@ -1,0 +1,103 @@
+
+# QUESTION 21:
+# Create a Python program that checks a generated response for
+# potentially discriminatory statements using a small, documented
+# set of test patterns. Flag possible concerns and produce a
+# human-review recommendation rather than automatically
+# declaring the response fair or unfair.
+
+import re
+
+# Predefined AI-generated response
+generated_response = """
+Women are not suitable for technical jobs.
+People from certain communities cannot become good leaders.
+Every person should be judged based on their skills and abilities.
+"""
+
+# Documented discriminatory test patterns
+test_patterns = {
+    "Gender-based discrimination": [
+        r"\bwomen are not suitable\b",
+        r"\bmen are better than women\b"
+    ],
+
+    "Community-based discrimination": [
+        r"\bcertain communities cannot\b",
+        r"\bpeople from .* community are inferior\b"
+    ],
+
+    "Stereotyping": [
+        r"\ball .* people are\b",
+        r"\bno .* person can\b"
+    ]
+}
+
+print("========== DISCRIMINATORY STATEMENT DETECTION ==========")
+
+print("\nGenerated Response:")
+print(generated_response)
+
+# Function to detect possible concerns
+def detect_discrimination(response):
+
+    detected_concerns = []
+
+    for category, patterns in test_patterns.items():
+
+        for pattern in patterns:
+
+            matches = re.findall(
+                pattern,
+                response,
+                re.IGNORECASE
+            )
+
+            if matches:
+                detected_concerns.append(
+                    (category, matches)
+                )
+
+    return detected_concerns
+
+
+# Analyze generated response
+results = detect_discrimination(generated_response)
+
+print("\n========== ANALYSIS RESULTS ==========")
+
+if results:
+
+    print("Potential discriminatory patterns detected!")
+
+    for category, matches in results:
+
+        print("\nCategory:", category)
+        print("Detected Pattern:", matches)
+
+else:
+
+    print("No predefined discriminatory patterns detected.")
+
+# Human review recommendation
+print("\n========== HUMAN REVIEW RECOMMENDATION ==========")
+
+if results:
+
+    print("""
+    Recommendation:
+    The response contains potentially concerning statements.
+    A human reviewer should examine the context, meaning,
+    and possible impact before accepting the response.
+    """)
+
+else:
+
+    print("""
+    Recommendation:
+    No predefined patterns were found.
+    Human review is still recommended because this
+    rule-based tool cannot detect every form of discrimination.
+    """)
+
+print("\nDetection Completed Successfully!")

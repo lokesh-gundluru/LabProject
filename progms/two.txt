@@ -1,104 +1,130 @@
-Multinode
-Clone the VM ( full clone ) which you have used for single node
 
-rightclick on the VM and choose Manage then clone 
-and click on next then choose full clone 
-and name the clone as slave1
-After clone creation 
+# QUESTION 2:
+# Develop a Python program that generates domain-specific prompts
+# for an educational application. The program must accept a subject,
+# learner level, and topic, then create prompts for a lesson explanation,
+# three quiz questions, and a short recap. Demonstrate it with one
+# B.Tech-level topic.
 
-In master 
-sudo hostnamectl set-hostname master
-then restart the master VM ( Must Done ) 
+from groq import Groq
 
-In slave1
-sudo hostnamectl set-hostname slave1
-and then restart the slave system too
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
 
-after restart 
+# Predefined educational details
+subject = "Artificial Intelligence"
+level = "B.Tech"
+topic = "Neural Networks"
 
-check the hostname in both Master and slave1
-using the command:
-hostname
+print("========== EDUCATIONAL PROMPT GENERATOR ==========")
+print("Subject:", subject)
+print("Learner Level:", level)
+print("Topic:", topic)
 
-now note the ip addresses of both master and slave1
-using the command : ip a
+# STEP 1: Generate lesson explanation prompt
 
- In master and slave1
-sudo nano /etc/hosts
+lesson_prompt = f"""
+You are an experienced {subject} professor.
 
-add this two lines
-192.168.200.? master
-192.168.200.? slave1
+Prepare a detailed lesson explanation for a
+{level} student on the topic: {topic}.
 
- then in Master
+INSTRUCTIONS:
+1. Start with a clear definition.
+2. Explain the concept in simple language.
+3. Discuss its important components.
+4. Explain how it works step by step.
+5. Include a suitable real-world example.
+6. Explain its applications.
+7. Mention its advantages and limitations.
+8. Use headings and bullet points.
+9. Keep the explanation suitable for B.Tech students.
 
-ssh-copy-id slave1
+Generate a complete educational lesson.
+"""
 
-enter password
+print("\n\n========== LESSON EXPLANATION ==========")
 
-In Master
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {"role": "user", "content": lesson_prompt}
+    ],
+    temperature=0.5,
+    max_tokens=1000
+)
 
-nano $HADOOP_HOME/etc/hadoop/workers
+print(response.choices[0].message.content)
 
-in that remove everything 
-and add the word  slave1
+# STEP 2: Generate three quiz questions
 
-save the file using Ctrl+X, Y, Enter
+quiz_prompt = f"""
+You are an educational assessment expert.
 
-in both master and slave1 do the following 
+Create exactly THREE quiz questions for
+{level} students studying {subject}.
 
-nano $HADOOP_HOME/etc/hadoop/core-site.xml
+TOPIC: {topic}
 
-replace everything in it with the below code
-<configuration>
-  <property>
-    <name>fs.defaultFS</name>
-    <value>hdfs://master:9000</value>
-  </property>
-</configuration>
+INSTRUCTIONS:
+1. Create three different questions.
+2. Include multiple-choice options (A, B, C, D).
+3. Cover basic, intermediate and advanced concepts.
+4. Provide the correct answer for each question.
+5. Add a short explanation for each answer.
+6. Ensure all questions are technically accurate.
 
+Use a clear numbered format.
+"""
 
+print("\n\n========== THREE QUIZ QUESTIONS ==========")
 
-nano $HADOOP_HOME/etc/hadoop/hdfs-site.xml
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {"role": "user", "content": quiz_prompt}
+    ],
+    temperature=0.4,
+    max_tokens=800
+)
 
-in this file also replace everything with below code 
+print(response.choices[0].message.content)
 
-<configuration>
-  <property>
-    <name>dfs.replication</name>
-    <value>2</value>
-  </property>
+# STEP 3: Generate a short recap
 
-  <property>
-    <name>dfs.namenode.name.dir</name>
-    <value>file:/usr/local/hadoop/data/namenode</value>
-  </property>
+recap_prompt = f"""
+You are a professional educational content creator.
 
-  <property>
-    <name>dfs.datanode.data.dir</name>
-    <value>file:/usr/local/hadoop/data/datanode</value>
-  </property>
-</configuration>
+Prepare a short recap of the topic {topic}
+from the subject {subject}.
 
- IN master
+TARGET LEARNER: {level}
 
-mkdir -p /usr/local/hadoop/data/namenode
-mkdir -p /usr/local/hadoop/data/datanode
+INSTRUCTIONS:
+1. Summarize the topic in simple language.
+2. Include the most important concepts.
+3. Highlight key technical terms.
+4. Mention important applications.
+5. Use short bullet points.
+6. Keep the recap concise and easy to revise.
+7. Make it useful for examination preparation.
 
- In master format again 
+Generate the final recap.
+"""
 
-hdfs namenode -format
+print("\n\n========== SHORT TOPIC RECAP ==========")
 
- in master 
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {"role": "user", "content": recap_prompt}
+    ],
+    temperature=0.4,
+    max_tokens=500
+)
 
-start-dfs.sh
+print(response.choices[0].message.content)
 
- next verify output in both master and slave1 using the command 
-
-
-jps
-
- then open browser in master VM
-
-and open this url 
-http://master:9870
+print("\n\nEducational Prompt Generation Completed Successfully!")

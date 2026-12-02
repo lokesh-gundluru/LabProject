@@ -1,0 +1,126 @@
+
+# QUESTION 29:
+# Create a Python program that prepares a prompt for an educational
+# assessment generator. Accept a unit topic and learning outcome,
+# then generate a request for scenario-based questions with Bloom’s
+# level, keyword, and course-outcome mapping in a structured format.
+
+from groq import Groq
+
+# Initialize Groq API
+client = Groq(
+    api_key="YOUR_GROQ_API_KEY"
+)
+
+# Predefined educational details
+unit_topic = "Machine Learning"
+
+learning_outcome = """
+Students should be able to understand different
+machine learning algorithms and apply them
+to real-world problems.
+"""
+
+print("========== EDUCATIONAL ASSESSMENT GENERATOR ==========")
+
+print("\nUnit Topic:", unit_topic)
+print("\nLearning Outcome:", learning_outcome)
+
+# Create assessment generation prompt
+prompt = f"""
+You are an expert educational assessment designer.
+
+Generate scenario-based assessment questions using
+the following educational information.
+
+UNIT TOPIC:
+{unit_topic}
+
+LEARNING OUTCOME:
+{learning_outcome}
+
+INSTRUCTIONS:
+
+1. Generate five scenario-based questions.
+2. Use real-world situations in the questions.
+3. Include different levels of Bloom's Taxonomy.
+4. Assign a suitable Bloom's level to each question.
+5. Identify important keywords.
+6. Map each question to a suitable course outcome.
+7. Ensure questions match the given learning outcome.
+8. Avoid repeating the same question.
+
+BLOOM'S TAXONOMY LEVELS:
+- Remember
+- Understand
+- Apply
+- Analyze
+- Evaluate
+- Create
+
+OUTPUT FORMAT:
+
+Return the result strictly as valid JSON.
+
+Use the following structure:
+
+{{
+    "unit_topic": "Topic name",
+    "questions": [
+        {{
+            "question": "Scenario-based question",
+            "blooms_level": "Apply",
+            "keyword": "Important keyword",
+            "course_outcome": "CO1"
+        }}
+    ]
+}}
+
+Return only valid JSON without Markdown.
+"""
+
+# Send request to Groq API
+response = client.chat.completions.create(
+    model="openai/gpt-oss-120b",
+    messages=[
+        {
+            "role": "system",
+            "content": """
+            You are a professional educational assessment
+            generator specializing in outcome-based education.
+            """
+        },
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    temperature=0.4,
+    max_tokens=1200,
+    response_format={"type": "json_object"}
+)
+
+# Extract and parse JSON response
+json_response = response.choices[0].message.content
+
+data = json.loads(json_response)
+
+# Display generated assessment
+print("\n========== GENERATED ASSESSMENT ==========")
+
+print("Unit Topic:", data["unit_topic"])
+
+for i, question in enumerate(data["questions"], start=1):
+
+    print(f"\nQuestion {i}:")
+    print("Scenario:", question["question"])
+    print("Bloom's Level:", question["blooms_level"])
+    print("Keyword:", question["keyword"])
+    print("Course Outcome:", question["course_outcome"])
+
+# Display formatted JSON
+print("\n========== STRUCTURED JSON OUTPUT ==========")
+
+print(json.dumps(data, indent=4))
+
+print("\nEducational Assessment Generated Successfully!")
